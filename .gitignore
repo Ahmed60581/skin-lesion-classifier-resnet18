@@ -1,0 +1,7 @@
+data/
+checkpoints/
+metrics.json
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
