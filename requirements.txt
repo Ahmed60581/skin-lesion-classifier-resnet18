@@ -1,0 +1,19 @@
+# Pinned to what the notebook installs and what the app imports.
+# Colab already ships torch, torchvision, numpy, pandas, pillow, matplotlib and
+# tqdm, so the notebook only installs the first four lines plus scikit-learn.
+kagglehub==0.3.4
+huggingface-hub==0.26.2
+pyarrow==18.0.0
+scikit-learn==1.6.1
+
+torch==2.5.1
+torchvision==0.20.1
+numpy==2.1.3
+pandas==2.2.3
+pillow==11.0.0
+matplotlib==3.9.2
+tqdm==4.67.0
+
+fastapi==0.115.6
+uvicorn==0.32.1
+python-multipart==0.0.19
