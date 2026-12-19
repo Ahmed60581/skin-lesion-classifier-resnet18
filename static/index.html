@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DermaScan — dermoscopic lesion triage</title>
+<meta name="description" content="ResNet-18 trained on HAM10000: benign or malignant, with a Grad-CAM heat map." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8.2" />
+          <circle cx="12" cy="12" r="3.4" />
+          <path d="M12 3.8v2.4M12 17.8v2.4M3.8 12h2.4M17.8 12h2.4" />
+        </svg>
+      </span>
+      <span class="name">DermaScan</span>
+    </div>
+    <span class="tag">HAM10000 · ResNet-18 · Grad-CAM</span>
+  </header>
+
+  <div id="banner" class="banner" hidden role="status">
+    <strong>Backend not reachable.</strong>
+    <span id="banner-text">The page is open without the API, so it cannot score an image.</span>
+  </div>
+
+  <main>
+    <section class="hero">
+      <h1>One dermoscopic image, one answer.</h1>
+      <p class="lede">
+        The model folds the seven HAM10000 diagnoses into two answers, benign or malignant,
+        and shows which part of the image moved it. Threshold comes from the validation split.
+      </p>
+    </section>
+
+    <section class="workspace">
+      <div class="panel panel-input">
+        <div class="panel-head">
+          <h2>Image</h2>
+          <span class="hint">JPG or PNG</span>
+        </div>
+
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a dermoscopic image">
+          <div class="drop-inner">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+              <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" />
+            </svg>
+            <p class="drop-title">Drop a dermoscopic image here</p>
+            <p class="drop-sub">or <span class="link">choose a file</span> · 600×450 crops work best</p>
+          </div>
+          <img id="preview" alt="Selected dermoscopic image" hidden />
+          <input id="file" type="file" accept="image/*" hidden />
+        </div>
+
+        <div class="actions">
+          <button id="run" class="btn" type="button" disabled>Analyse</button>
+          <button id="clear" class="btn btn-ghost" type="button" disabled>Clear</button>
+          <span id="status" class="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="panel panel-result">
+        <div class="panel-head">
+          <h2>Result</h2>
+          <span id="model-tag" class="hint">resnet18 · threshold from validation</span>
+        </div>
+
+        <div id="empty" class="empty">
+          <ol class="steps">
+            <li><span>1</span>Pick one dermoscopic image.</li>
+            <li><span>2</span>Run the model on it.</li>
+            <li><span>3</span>Read the answer next to the heat map.</li>
+          </ol>
+          <p class="empty-note">Nothing is scored until you press Analyse.</p>
+        </div>
+
+        <div id="result" class="result" hidden>
+          <div class="verdict-row">
+            <span id="verdict" class="verdict">—</span>
+            <span id="score-text" class="score-text">—</span>
+          </div>
+
+          <div class="gauge" aria-hidden="true">
+            <div class="gauge-track">
+              <div id="gauge-fill" class="gauge-fill"></div>
+              <div id="gauge-mark" class="gauge-mark"></div>
+            </div>
+            <div class="gauge-scale"><span>0.00</span><span id="gauge-threshold">threshold 0.50</span><span>1.00</span></div>
+          </div>
+
+          <p id="explanation" class="explanation"></p>
+
+          <div class="viewer">
+            <div class="tabs" role="tablist">
+              <button class="tab is-on" type="button" data-view="heatmap" role="tab" aria-selected="true">Heat map</button>
+              <button class="tab" type="button" data-view="original" role="tab" aria-selected="false">Original</button>
+            </div>
+            <figure class="figure">
+              <img id="shot" alt="Grad-CAM heat map over the uploaded image" />
+              <figcaption id="shot-caption">Grad-CAM on the last convolutional block.</figcaption>
+            </figure>
+          </div>
+
+          <dl class="meta">
+            <div><dt>Model score</dt><dd id="meta-score">—</dd></div>
+            <div><dt>Threshold</dt><dd id="meta-threshold">—</dd></div>
+            <div><dt>Answer</dt><dd id="meta-answer">—</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <article class="note">
+        <h3>What this model saw</h3>
+        <p>HAM10000 dermoscopic images only: a dermatoscope pressed on skin, 600×450, one lesion per frame. A phone photo of a mole is a different kind of image and the score is not reliable on it.</p>
+      </article>
+      <article class="note">
+        <h3>What the score means</h3>
+        <p>A probability, not a diagnosis. The threshold is tuned on the validation split to balance missed malignancies against false alarms, and the test split is scored once.</p>
+      </article>
+      <article class="note note-warn">
+        <h3>Not a medical device</h3>
+        <p>Coursework output. It does not replace a dermatologist, and no decision about a real lesion should rest on it.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>DermaScan · ResNet-18 · HAM10000 (Tschandl, Rosendahl &amp; Kittler, 2018)</span>
+    <span>Apache-2.0 dataset, MIT code</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
